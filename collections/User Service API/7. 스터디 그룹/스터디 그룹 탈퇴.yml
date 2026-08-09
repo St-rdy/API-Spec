@@ -1,0 +1,446 @@
+info:
+  name: 스터디 그룹 탈퇴
+  type: http
+  seq: 11
+
+http:
+  method: DELETE
+  url: "{{base_url}}/api/v1/study-groups/:groupId/members/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+      description: Access Token
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: groupId
+      value: 550e8400-e29b-41d4-a716-446655440000
+      type: path
+      description: 탈퇴할 스터디 그룹 UUID
+  body:
+    type: json
+    data: |-
+      {}
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 - 일반 멤버 탈퇴 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "스터디 그룹에서 탈퇴했습니다.",
+            "group_id": "550e8400-e29b-41d4-a716-446655440000",
+            "user_id": 2,
+            "new_owner_user_id": null
+          }
+  - name: 200 - 방장 위임 후 탈퇴 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "new_owner_user_id": 2
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "방장 권한을 위임하고 스터디 그룹에서 탈퇴했습니다.",
+            "group_id": "550e8400-e29b-41d4-a716-446655440000",
+            "user_id": 1,
+            "new_owner_user_id": 2
+          }
+  - name: 400 - 그룹 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/invalid-uuid/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: invalid-uuid
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_ID",
+            "message": "스터디 그룹 ID는 유효한 UUID 형식이어야 합니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 400 - 방장 위임 대상 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "new_owner_user_id": "invalid-user-id"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_NEW_OWNER_ID",
+            "message": "새 방장 사용자 ID는 유효한 숫자 형식이어야 합니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 400 - 방장 위임 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_OWNER_TRANSFER_REQUIRED",
+            "message": "방장은 탈퇴 전에 새 방장에게 권한을 위임해야 합니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 400 - 자신에게 방장 위임 불가
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "new_owner_user_id": 1
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_OWNER_CANNOT_TRANSFER_TO_SELF",
+            "message": "방장 권한을 자신에게 위임할 수 없습니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 401 - 인증 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "UNAUTHORIZED",
+            "message": "인증이 필요합니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 404 - 그룹 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440999/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440999
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_NOT_FOUND",
+            "message": "스터디 그룹을 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 404 - 현재 멤버 아님
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {}
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_MEMBER_NOT_FOUND",
+            "message": "스터디 그룹 멤버를 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+  - name: 404 - 방장 위임 대상 멤버 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "new_owner_user_id": 999
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_NEW_OWNER_NOT_MEMBER",
+            "message": "새 방장으로 지정한 사용자는 현재 스터디 그룹 멤버가 아닙니다.",
+            "timestamp": "2026-08-11T17:00:00"
+          }
+
+docs: |-
+  ## 스터디 그룹 탈퇴
+
+  현재 로그인한 사용자가 스터디 그룹에서 탈퇴합니다.
+  백엔드는 Access Token의 JWT를 검증·분해하여 탈퇴할 `user_id`를 구성하므로, 클라이언트는 탈퇴 사용자 ID를 요청으로 전달하지 않습니다.
+
+  일반 `MEMBER`는 요청 바디 없이 즉시 탈퇴합니다.
+  방장(`OWNER`)은 그룹 소유자가 없어지는 것을 방지하기 위해 현재 일반 멤버에게 방장 권한을 위임한 후에만 탈퇴할 수 있습니다.
+
+  ### 일반 멤버 탈퇴 요청 예시
+  ```http
+  DELETE /api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me
+  Authorization: Bearer {access_token}
+  Content-Type: application/json
+
+  {}
+  ```
+
+  ### 방장 위임 후 탈퇴 요청 예시
+  ```http
+  DELETE /api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/me
+  Authorization: Bearer {access_token}
+  Content-Type: application/json
+
+  {
+    "new_owner_user_id": 2
+  }
+  ```
+
+  ### Path Parameters
+  | 파라미터 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | groupId | UUID | ✅ | 탈퇴할 스터디 그룹 UUID |
+
+  ### 요청 바디
+  | 필드 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | new_owner_user_id | Long | 방장인 경우 ✅ | 방장이 탈퇴 전 권한을 위임할 현재 일반 멤버 ID. 일반 멤버는 전달하지 않음 |
+
+  ### 탈퇴 처리
+  | 요청자 역할 | 요청 바디 | 처리 순서 |
+  |---|---|---|
+  | MEMBER | 없음 또는 `{}` | 현재 사용자의 멤버십 연결 삭제 |
+  | OWNER | `new_owner_user_id` | 대상 `MEMBER`에게 방장 권한 위임 → 기존 방장 멤버십 연결 삭제 |
+
+  새 방장 대상은 현재 스터디 그룹의 다른 일반 `MEMBER`여야 합니다. 자신에게 권한을 위임하거나, 존재하지 않거나 이미 그룹에 속하지 않은 사용자를 지정할 수 없습니다.
+
+  ### 일반 멤버 탈퇴 성공 응답 (200 OK)
+  ```json
+  {
+    "message": "스터디 그룹에서 탈퇴했습니다.",
+    "group_id": "550e8400-e29b-41d4-a716-446655440000",
+    "user_id": 2,
+    "new_owner_user_id": null
+  }
+  ```
+
+  ### 방장 위임 후 탈퇴 성공 응답 (200 OK)
+  ```json
+  {
+    "message": "방장 권한을 위임하고 스터디 그룹에서 탈퇴했습니다.",
+    "group_id": "550e8400-e29b-41d4-a716-446655440000",
+    "user_id": 1,
+    "new_owner_user_id": 2
+  }
+  ```
+
+  ### 응답 필드
+  | 필드 | 타입 | 설명 |
+  |---|---|---|
+  | message | String | 탈퇴 처리 결과 메시지 |
+  | group_id | UUID | 탈퇴한 스터디 그룹 UUID |
+  | user_id | Long | JWT에서 추출한 탈퇴 사용자 ID |
+  | new_owner_user_id | Long \| null | 방장 위임 시 새 방장 사용자 ID. 일반 멤버 탈퇴 시 `null` |
+
+  ### 실패 응답
+  | Status | error | 상황 | 프론트 처리 |
+  |---|---|---|---|
+  | 400 | INVALID_STUDY_GROUP_ID | groupId가 UUID 형식이 아님 | 유효한 UUID로 다시 요청 |
+  | 400 | INVALID_STUDY_GROUP_NEW_OWNER_ID | new_owner_user_id가 숫자 형식이 아니거나 유효하지 않음 | 유효한 멤버 ID로 다시 요청 |
+  | 400 | STUDY_GROUP_OWNER_TRANSFER_REQUIRED | 방장이 위임 대상 없이 탈퇴 시도 | 현재 멤버에게 방장 권한 위임 |
+  | 400 | STUDY_GROUP_OWNER_CANNOT_TRANSFER_TO_SELF | 방장이 자신을 새 방장으로 지정 | 다른 일반 멤버 선택 |
+  | 401 | UNAUTHORIZED | AT 없음 또는 유효하지 않음 | 로그인 페이지 이동 또는 토큰 갱신 |
+  | 404 | STUDY_GROUP_NOT_FOUND | 존재하지 않거나 소프트 삭제된 그룹 | 그룹 없음 안내 |
+  | 404 | STUDY_GROUP_MEMBER_NOT_FOUND | 현재 사용자가 해당 그룹의 멤버가 아님 | 멤버십 상태 새로고침 |
+  | 404 | STUDY_GROUP_NEW_OWNER_NOT_MEMBER | 새 방장 대상이 현재 일반 멤버가 아님 | 현재 일반 멤버 선택 |

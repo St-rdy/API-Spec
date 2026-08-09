@@ -1,0 +1,7 @@
+info:
+  name: 7. 스터디 그룹
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit

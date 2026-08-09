@@ -1,0 +1,202 @@
+info:
+  name: 스터디 그룹 생성
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/study-groups"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+      description: Access Token
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "알고리즘 스터디",
+        "description": "주 2회 알고리즘 문제 풀이",
+        "join_type": "AUTO_APPROVE"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 201 - 그룹 생성 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 스터디",
+            "description": "주 2회 알고리즘 문제 풀이",
+            "join_type": "AUTO_APPROVE"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "name": "알고리즘 스터디",
+            "description": "주 2회 알고리즘 문제 풀이",
+            "owner_user_id": 1,
+            "join_type": "AUTO_APPROVE",
+            "status": "ACTIVE",
+            "created_at": "2026-08-09T12:00:00",
+            "updated_at": "2026-08-09T12:00:00",
+            "deleted_at": null
+          }
+  - name: 400 - 그룹 이름 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "description": "주 2회 알고리즘 문제 풀이",
+            "join_type": "AUTO_APPROVE"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_NAME",
+            "message": "스터디 그룹 이름을 입력해주세요.",
+            "timestamp": "2026-08-09T12:00:00"
+          }
+  - name: 401 - 인증 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups"
+      method: POST
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 스터디",
+            "description": "주 2회 알고리즘 문제 풀이",
+            "join_type": "AUTO_APPROVE"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "UNAUTHORIZED",
+            "message": "인증이 필요합니다.",
+            "timestamp": "2026-08-09T12:00:00"
+          }
+
+docs: |-
+  ## 스터디 그룹 생성
+
+  현재 로그인한 사용자가 스터디 그룹을 생성합니다.
+  생성자는 `owner_user_id`로 자동 저장되며, 요청 바디로 직접 전달하지 않습니다.
+
+  ### 요청 예시
+  ```http
+  POST /api/v1/study-groups
+  Authorization: Bearer {access_token}
+  Content-Type: application/json
+
+  {
+    "name": "알고리즘 스터디",
+    "description": "주 2회 알고리즘 문제 풀이",
+    "join_type": "AUTO_APPROVE"
+  }
+  ```
+
+  ### 요청 바디
+  | 필드 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | name | String | ✅ | 스터디 그룹 이름 |
+  | description | String | ❌ | 스터디 그룹 설명 |
+  | join_type | String | ❌ | 가입 정책. 기본값: `AUTO_APPROVE` |
+
+  ### 가입 정책
+  | join_type | 설명 |
+  |---|---|
+  | AUTO_APPROVE | 가입 요청 시 즉시 `MEMBER`로 등록 |
+  | APPROVAL_REQUIRED | 가입 요청을 `PENDING` 상태로 생성하고 소유자 승인을 대기 |
+
+  ### 성공 응답 (201 Created)
+  ```json
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "알고리즘 스터디",
+    "description": "주 2회 알고리즘 문제 풀이",
+    "owner_user_id": 1,
+    "join_type": "AUTO_APPROVE",
+    "status": "ACTIVE",
+    "created_at": "2026-08-09T12:00:00",
+    "updated_at": "2026-08-09T12:00:00",
+    "deleted_at": null
+  }
+  ```
+
+  ### 응답 필드
+  | 필드 | 타입 | 설명 |
+  |---|---|---|
+  | id | UUID | 스터디 그룹 UUID |
+  | name | String | 스터디 그룹 이름 |
+  | description | String | 스터디 그룹 설명 |
+  | owner_user_id | Long | 생성자 사용자 ID |
+  | join_type | String | 가입 정책 |
+  | status | String | 스터디 그룹 상태 코드 |
+  | created_at | LocalDateTime | 생성 일시 |
+  | updated_at | LocalDateTime | 최종 수정 일시 |
+  | deleted_at | LocalDateTime \| null | 소프트 삭제 일시. 생성 시 `null` |
+
+  ### 상태 코드
+  | 상태 | 설명 | deleted_at |
+  |---|---|---|
+  | ACTIVE | 정상적으로 이용 가능한 스터디 그룹. 생성 시 기본값 | null |
+  | INACTIVE | 소프트 삭제된 스터디 그룹. 일반 조회 및 이용 대상에서 제외 | 삭제 시각 |
+
+  ### 실패 응답
+  | Status | error | 상황 | 프론트 처리 |
+  |---|---|---|---|
+  | 400 | INVALID_STUDY_GROUP_NAME | 이름이 없거나 유효하지 않음 | 이름 입력값 확인 및 오류 표시 |
+  | 401 | UNAUTHORIZED | AT 없음 또는 유효하지 않음 | 로그인 페이지 이동 또는 토큰 갱신 |

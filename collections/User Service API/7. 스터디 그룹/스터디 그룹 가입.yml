@@ -1,0 +1,268 @@
+info:
+  name: 스터디 그룹 가입
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{base_url}}/api/v1/study-groups/:groupId/members"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+      description: Access Token
+  params:
+    - name: groupId
+      value: 550e8400-e29b-41d4-a716-446655440000
+      type: path
+      description: 가입할 스터디 그룹 UUID
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 201 - 자동 가입 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "group_id": "550e8400-e29b-41d4-a716-446655440000",
+            "user_id": 2,
+            "role": "MEMBER",
+            "joined_at": "2026-08-11T14:00:00"
+          }
+  - name: 202 - 가입 승인 대기
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440001/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440001
+          type: path
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "group_id": "550e8400-e29b-41d4-a716-446655440001",
+            "user_id": 2,
+            "status": "PENDING",
+            "requested_at": "2026-08-11T14:00:00"
+          }
+  - name: 400 - 그룹 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/invalid-uuid/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: invalid-uuid
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_ID",
+            "message": "스터디 그룹 ID는 유효한 UUID 형식이어야 합니다.",
+            "timestamp": "2026-08-11T14:00:00"
+          }
+  - name: 400 - 이미 가입한 멤버
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "ALREADY_STUDY_GROUP_MEMBER",
+            "message": "이미 가입한 스터디 그룹입니다.",
+            "timestamp": "2026-08-11T14:00:00"
+          }
+  - name: 400 - 가입 요청 진행 중
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440001/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440001
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_JOIN_REQUEST_PENDING",
+            "message": "이미 가입 승인 대기 중인 스터디 그룹입니다.",
+            "timestamp": "2026-08-11T14:00:00"
+          }
+  - name: 401 - 인증 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members"
+      method: POST
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "UNAUTHORIZED",
+            "message": "인증이 필요합니다.",
+            "timestamp": "2026-08-11T14:00:00"
+          }
+  - name: 404 - 그룹 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440999/members"
+      method: POST
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440999
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_NOT_FOUND",
+            "message": "스터디 그룹을 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T14:00:00"
+          }
+
+docs: |-
+  ## 스터디 그룹 가입
+
+  현재 로그인한 사용자가 스터디 그룹 가입을 요청합니다.
+  백엔드는 Access Token의 JWT를 검증·분해하여 가입 대상의 `user_id`를 구성하므로, 클라이언트는 요청 바디나 파라미터로 사용자 정보를 전달하지 않습니다.
+
+  ### 요청 예시
+  ```http
+  POST /api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members
+  Authorization: Bearer {access_token}
+  ```
+
+  ### Path Parameters
+  | 파라미터 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | groupId | UUID | ✅ | 가입할 스터디 그룹 UUID |
+
+  ### 가입 정책별 처리
+  | 그룹 join_type | HTTP 상태 | 처리 결과 |
+  |---|---:|---|
+  | AUTO_APPROVE | 201 Created | JWT 사용자 정보를 사용해 즉시 `MEMBER`로 등록하고 `joined_at` 기록 |
+  | APPROVAL_REQUIRED | 202 Accepted | JWT 사용자 정보를 사용해 `PENDING` 가입 요청을 생성하고 `requested_at` 기록 |
+
+  ### 자동 가입 성공 응답 (201 Created)
+  ```json
+  {
+    "group_id": "550e8400-e29b-41d4-a716-446655440000",
+    "user_id": 2,
+    "role": "MEMBER",
+    "joined_at": "2026-08-11T14:00:00"
+  }
+  ```
+
+  ### 가입 승인 대기 응답 (202 Accepted)
+  ```json
+  {
+    "group_id": "550e8400-e29b-41d4-a716-446655440001",
+    "user_id": 2,
+    "status": "PENDING",
+    "requested_at": "2026-08-11T14:00:00"
+  }
+  ```
+
+  ### 응답 필드
+  | 필드 | 타입 | 설명 |
+  |---|---|---|
+  | group_id | UUID | 가입 대상 스터디 그룹 UUID |
+  | user_id | Long | JWT에서 추출한 가입 요청 사용자 ID |
+  | role | String | 즉시 가입 성공 시 부여되는 그룹 내 역할 (`MEMBER`) |
+  | joined_at | LocalDateTime | 즉시 가입 완료 일시 |
+  | status | String | 승인 필요 그룹의 가입 요청 상태 (`PENDING`) |
+  | requested_at | LocalDateTime | 가입 요청 생성 일시 |
+
+  ### 실패 응답
+  | Status | error | 상황 | 프론트 처리 |
+  |---|---|---|---|
+  | 400 | INVALID_STUDY_GROUP_ID | groupId가 UUID 형식이 아님 | 유효한 UUID로 다시 요청 |
+  | 400 | ALREADY_STUDY_GROUP_MEMBER | 이미 그룹 소유자 또는 멤버임 | 가입 상태 표시 |
+  | 400 | STUDY_GROUP_JOIN_REQUEST_PENDING | 이미 가입 승인 대기 중임 | 승인 대기 상태 표시 |
+  | 401 | UNAUTHORIZED | AT 없음 또는 유효하지 않음 | 로그인 페이지 이동 또는 토큰 갱신 |
+  | 404 | STUDY_GROUP_NOT_FOUND | 존재하지 않거나 소프트 삭제된 그룹 | 그룹 없음 안내 |

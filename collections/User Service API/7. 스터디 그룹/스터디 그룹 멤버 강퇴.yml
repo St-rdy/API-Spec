@@ -1,0 +1,312 @@
+info:
+  name: 스터디 그룹 멤버 강퇴
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{base_url}}/api/v1/study-groups/:groupId/members/:userId"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+      description: Access Token
+  params:
+    - name: groupId
+      value: 550e8400-e29b-41d4-a716-446655440000
+      type: path
+      description: 멤버를 강퇴할 스터디 그룹 UUID
+    - name: userId
+      value: 2
+      type: path
+      description: 강퇴할 일반 멤버의 사용자 ID
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 - 멤버 강퇴 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/2"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: 2
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "스터디 그룹 멤버가 강퇴되었습니다.",
+            "group_id": "550e8400-e29b-41d4-a716-446655440000",
+            "user_id": 2
+          }
+  - name: 400 - 그룹 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/invalid-uuid/members/2"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: invalid-uuid
+          type: path
+        - name: userId
+          value: 2
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_ID",
+            "message": "스터디 그룹 ID는 유효한 UUID 형식이어야 합니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 400 - 사용자 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/invalid-user-id"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: invalid-user-id
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_MEMBER_ID",
+            "message": "사용자 ID는 유효한 숫자 형식이어야 합니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 400 - 방장 강퇴 불가
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/1"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: 1
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_OWNER_CANNOT_BE_REMOVED",
+            "message": "스터디 그룹 방장은 강퇴할 수 없습니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 401 - 인증 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/2"
+      method: DELETE
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: 2
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "UNAUTHORIZED",
+            "message": "인증이 필요합니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 403 - 멤버 강퇴 권한 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/2"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: 2
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_ACCESS_DENIED",
+            "message": "해당 스터디 그룹의 멤버를 강퇴할 권한이 없습니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 404 - 그룹 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440999/members/2"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440999
+          type: path
+        - name: userId
+          value: 2
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_NOT_FOUND",
+            "message": "스터디 그룹을 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+  - name: 404 - 멤버 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/999"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+        - name: userId
+          value: 999
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_MEMBER_NOT_FOUND",
+            "message": "스터디 그룹 멤버를 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T16:50:00"
+          }
+
+docs: |-
+  ## 스터디 그룹 멤버 강퇴
+
+  현재 로그인한 사용자가 소유한 스터디 그룹에서 특정 일반 멤버를 강퇴합니다.
+  `owner_user_id`가 인증된 사용자 ID와 일치하는 방장만 강퇴할 수 있습니다.
+  방장은 이 API로 강퇴할 수 없으며, 일반 역할인 `MEMBER`만 강퇴할 수 있습니다.
+
+  ### 요청 예시
+  ```http
+  DELETE /api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000/members/2
+  Authorization: Bearer {access_token}
+  ```
+
+  요청 바디는 사용하지 않습니다. 강퇴 대상은 `userId` Path Parameter로 지정합니다.
+
+  ### Path Parameters
+  | 파라미터 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | groupId | UUID | ✅ | 멤버를 강퇴할 스터디 그룹 UUID |
+  | userId | Long | ✅ | 강퇴할 일반 멤버의 사용자 ID |
+
+  ### 강퇴 처리
+  - 대상 `MEMBER`의 스터디 그룹 참여자 연결만 삭제합니다.
+  - 사용자 계정이나 스터디 그룹 자체는 삭제하거나 수정하지 않습니다.
+  - 대상 사용자는 강퇴 후 참여자 목록에서 제외됩니다.
+  - `OWNER` 역할의 방장은 강퇴할 수 없습니다.
+
+  ### 성공 응답 (200 OK)
+  ```json
+  {
+    "message": "스터디 그룹 멤버가 강퇴되었습니다.",
+    "group_id": "550e8400-e29b-41d4-a716-446655440000",
+    "user_id": 2
+  }
+  ```
+
+  ### 응답 필드
+  | 필드 | 타입 | 설명 |
+  |---|---|---|
+  | message | String | 멤버 강퇴 처리 결과 메시지 |
+  | group_id | UUID | 멤버가 강퇴된 스터디 그룹 UUID |
+  | user_id | Long | 강퇴된 멤버 사용자 ID |
+
+  ### 실패 응답
+  | Status | error | 상황 | 프론트 처리 |
+  |---|---|---|---|
+  | 400 | INVALID_STUDY_GROUP_ID | groupId가 UUID 형식이 아님 | 유효한 UUID로 다시 요청 |
+  | 400 | INVALID_STUDY_GROUP_MEMBER_ID | userId가 숫자 형식이 아니거나 유효하지 않음 | 유효한 사용자 ID로 다시 요청 |
+  | 400 | STUDY_GROUP_OWNER_CANNOT_BE_REMOVED | 강퇴 대상이 방장임 | 방장이 아닌 일반 멤버 선택 |
+  | 401 | UNAUTHORIZED | AT 없음 또는 유효하지 않음 | 로그인 페이지 이동 또는 토큰 갱신 |
+  | 403 | STUDY_GROUP_ACCESS_DENIED | 방장이 아닌 사용자의 강퇴 시도 | 접근 권한 없음 표시 |
+  | 404 | STUDY_GROUP_NOT_FOUND | 존재하지 않거나 소프트 삭제된 그룹 | 그룹 없음 안내 |
+  | 404 | STUDY_GROUP_MEMBER_NOT_FOUND | 대상 사용자가 현재 그룹 멤버가 아님 | 참여자 목록을 새로고침 |

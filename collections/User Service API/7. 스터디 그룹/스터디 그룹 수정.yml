@@ -1,0 +1,311 @@
+info:
+  name: 스터디 그룹 수정
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{base_url}}/api/v1/study-groups/:groupId"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+      description: Access Token
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: groupId
+      value: 550e8400-e29b-41d4-a716-446655440000
+      type: path
+      description: 수정할 스터디 그룹 UUID
+  body:
+    type: json
+    data: |-
+      {
+        "name": "알고리즘 심화 스터디",
+        "description": "주 3회 알고리즘 문제 풀이"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 - 수정 성공
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000"
+      method: PATCH
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 심화 스터디",
+            "description": "주 3회 알고리즘 문제 풀이"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "name": "알고리즘 심화 스터디",
+            "description": "주 3회 알고리즘 문제 풀이",
+            "owner_user_id": 1,
+            "status": "ACTIVE",
+            "created_at": "2026-08-09T12:00:00",
+            "updated_at": "2026-08-11T12:00:00",
+            "deleted_at": null
+          }
+  - name: 400 - 그룹 ID 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/invalid-uuid"
+      method: PATCH
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: invalid-uuid
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 심화 스터디"
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_ID",
+            "message": "스터디 그룹 ID는 유효한 UUID 형식이어야 합니다.",
+            "timestamp": "2026-08-11T12:00:00"
+          }
+  - name: 400 - 그룹 이름 오류
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000"
+      method: PATCH
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "INVALID_STUDY_GROUP_NAME",
+            "message": "스터디 그룹 이름을 입력해주세요.",
+            "timestamp": "2026-08-11T12:00:00"
+          }
+  - name: 401 - 인증 필요
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000"
+      method: PATCH
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440000
+          type: path
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 심화 스터디"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "UNAUTHORIZED",
+            "message": "인증이 필요합니다.",
+            "timestamp": "2026-08-11T12:00:00"
+          }
+  - name: 403 - 그룹 수정 권한 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440002"
+      method: PATCH
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440002
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 심화 스터디"
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_ACCESS_DENIED",
+            "message": "해당 스터디 그룹을 수정할 권한이 없습니다.",
+            "timestamp": "2026-08-11T12:00:00"
+          }
+  - name: 404 - 그룹 없음
+    request:
+      url: "{{base_url}}/api/v1/study-groups/550e8400-e29b-41d4-a716-446655440999"
+      method: PATCH
+      headers:
+        - name: Authorization
+          value: Bearer eyJhbGciOiJIUzI1NiJ9.EXAMPLE
+          description: Access Token
+        - name: Content-Type
+          value: application/json
+      params:
+        - name: groupId
+          value: 550e8400-e29b-41d4-a716-446655440999
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "name": "알고리즘 심화 스터디"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "STUDY_GROUP_NOT_FOUND",
+            "message": "스터디 그룹을 찾을 수 없습니다.",
+            "timestamp": "2026-08-11T12:00:00"
+          }
+
+docs: |-
+  ## 스터디 그룹 수정
+
+  현재 로그인한 사용자가 소유한 스터디 그룹 정보를 수정합니다.
+  `owner_user_id`가 인증된 사용자 ID와 일치하는 경우에만 수정할 수 있습니다.
+
+  ### 요청 예시
+  ```http
+  PATCH /api/v1/study-groups/550e8400-e29b-41d4-a716-446655440000
+  Authorization: Bearer {access_token}
+  Content-Type: application/json
+
+  {
+    "name": "알고리즘 심화 스터디",
+    "description": "주 3회 알고리즘 문제 풀이"
+  }
+  ```
+
+  ### Path Parameters
+  | 파라미터 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | groupId | UUID | ✅ | 수정할 스터디 그룹 UUID |
+
+  ### 수정 가능한 필드
+  | 필드 | 타입 | 필수 | 설명 |
+  |---|---|---|---|
+  | name | String | ❌ | 스터디 그룹 이름 |
+  | description | String | ❌ | 스터디 그룹 설명 |
+
+  ### 수정 규칙
+  - 모든 수정 가능 필드는 선택 사항이며, 요청에 포함한 필드만 수정됩니다.
+  - `id`, `owner_user_id`, `status`, `created_at`, `updated_at`, `deleted_at`은 요청으로 변경할 수 없습니다.
+  - 스터디 그룹 삭제는 `DELETE /api/v1/study-groups/{groupId}`를 사용합니다.
+
+  ### 성공 응답 (200 OK)
+  ```json
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "알고리즘 심화 스터디",
+    "description": "주 3회 알고리즘 문제 풀이",
+    "owner_user_id": 1,
+    "status": "ACTIVE",
+    "created_at": "2026-08-09T12:00:00",
+    "updated_at": "2026-08-11T12:00:00",
+    "deleted_at": null
+  }
+  ```
+
+  ### 응답 필드
+  | 필드 | 타입 | 설명 |
+  |---|---|---|
+  | id | UUID | 스터디 그룹 UUID |
+  | name | String | 스터디 그룹 이름 |
+  | description | String | 스터디 그룹 설명 |
+  | owner_user_id | Long | 그룹 소유자 사용자 ID |
+  | status | String | 스터디 그룹 상태 코드 |
+  | created_at | LocalDateTime | 생성 일시 |
+  | updated_at | LocalDateTime | 최종 수정 일시 |
+  | deleted_at | LocalDateTime \| null | 소프트 삭제 일시. ACTIVE 상태에서는 `null` |
+
+  ### 실패 응답
+  | Status | error | 상황 | 프론트 처리 |
+  |---|---|---|---|
+  | 400 | INVALID_STUDY_GROUP_ID | groupId가 UUID 형식이 아님 | 유효한 UUID로 다시 요청 |
+  | 400 | INVALID_STUDY_GROUP_NAME | 이름이 없거나 유효하지 않음 | 이름 입력값 확인 및 오류 표시 |
+  | 401 | UNAUTHORIZED | AT 없음 또는 유효하지 않음 | 로그인 페이지 이동 또는 토큰 갱신 |
+  | 403 | STUDY_GROUP_ACCESS_DENIED | 그룹 소유자가 아닌 사용자의 수정 시도 | 접근 권한 없음 표시 |
+  | 404 | STUDY_GROUP_NOT_FOUND | 존재하지 않거나 소프트 삭제된 그룹 | 그룹 없음 안내 |
